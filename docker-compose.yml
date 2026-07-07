@@ -37,6 +37,7 @@ services:
   # ---------- BACKEND ----------
   client-backend:
     build: ./client-backend
+    image: mn025/client-backend:latest
     container_name: client-backend
     restart: on-failure
     environment:
@@ -53,6 +54,7 @@ services:
 
   admin-backend:
     build: ./admin-backend
+    image: mn025/admin-backend:latest
     container_name: admin-backend
     restart: on-failure
     environment:
@@ -70,6 +72,7 @@ services:
   # ---------- FRONTEND ----------
   frontend-client:
     build: ./frontend-client
+    image: mn025/frontend-client:latest
     container_name: frontend-client
     ports:
       - "8080:80"
@@ -80,6 +83,7 @@ services:
 
   frontend-admin:
     build: ./frontend-admin
+    image: mn025/frontend-admin:latest
     container_name: frontend-admin
     ports:
       - "9090:80"
@@ -91,6 +95,7 @@ services:
   # ---------- MONITORAGGIO ----------
   consistency-checker:
     build: ./consistency-checker
+    image: mn025/consistency-checker:latest
     container_name: consistency-checker
     restart: on-failure
     environment:

@@ -46,6 +46,29 @@ tramite RabbitMQ (consistenza eventuale).
 - Frontend admin: http://localhost:9090
 - Portainer: http://localhost:9000
 
+## Registry delle immagini (Docker Hub)
+
+Le immagini dei 5 servizi custom (client-backend, admin-backend,
+frontend-client, frontend-admin, consistency-checker) sono taggate su
+Docker Hub sotto `mn025/<nome-servizio>:latest`.
+
+Per pubblicare una nuova versione delle immagini:
+```bash
+docker login
+docker compose build
+docker compose push
+```
+
+Per chi vuole solo avviare il progetto senza buildare in locale
+(es. un compagno di team):
+```bash
+docker compose pull
+docker compose up
+```
+
+Se i repository su Docker Hub sono privati, serve prima un `docker login`
+con un account autorizzato come collaboratore.
+
 ## Monitoraggio con Portainer
 
 Al primo accesso a http://localhost:9000, Portainer ti chiede di creare un
