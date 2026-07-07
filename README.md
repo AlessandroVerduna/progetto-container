@@ -29,9 +29,16 @@ tramite RabbitMQ (consistenza eventuale).
 
 ## Avvio
 
-```bash
-docker compose up --build
-```
+1. Copia il file di esempio delle variabili d'ambiente:
+   ```bash
+   cp .env.example .env
+   ```
+   (poi modifica le password dentro `.env` se vuoi — non va mai versionato su Git)
+
+2. Avvia tutto:
+   ```bash
+   docker compose up --build
+   ```
 
 - Frontend cliente: http://localhost:8080
 - Frontend admin: http://localhost:9090
