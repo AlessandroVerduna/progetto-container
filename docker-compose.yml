@@ -89,6 +89,27 @@ services:
       - ticket-net
 
   # ---------- MONITORAGGIO ----------
+  consistency-checker:
+    build: ./consistency-checker
+    container_name: consistency-checker
+    restart: on-failure
+    environment:
+      CLIENT_DB_HOST: postgres-client
+      CLIENT_DB_NAME: ${CLIENT_DB_NAME}
+      CLIENT_DB_USER: ${CLIENT_DB_USER}
+      CLIENT_DB_PASSWORD: ${CLIENT_DB_PASSWORD}
+      ADMIN_DB_HOST: postgres-admin
+      ADMIN_DB_NAME: ${ADMIN_DB_NAME}
+      ADMIN_DB_USER: ${ADMIN_DB_USER}
+      ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD}
+      CHECK_INTERVAL_SECONDS: 60
+      MISMATCH_THRESHOLD: 3
+    depends_on:
+      - postgres-client
+      - postgres-admin
+    networks:
+      - ticket-net
+
   portainer:
     image: portainer/portainer-ce:latest
     container_name: portainer

@@ -9,6 +9,7 @@
 - **rabbitmq**: broker di messaggistica tra i due backend
 - **postgres-client** / **postgres-admin**: due database Postgres separati
 - **portainer**: dashboard web per monitorare tutti i container (porta 9000)
+- **consistency-checker**: confronta periodicamente i due DB e segnala eventuali inconsistenze
 
 Client e admin **non comunicano mai direttamente**: ogni backend scrive solo
 sul proprio database, e si scambiano le informazioni in modo asincrono
@@ -74,6 +75,26 @@ contengono campi diversi per lo stesso ticket:
 docker exec -it postgres-client psql -U client_user -d client_db -c "SELECT * FROM tickets;"
 docker exec -it postgres-admin psql -U admin_user -d admin_db -c "SELECT * FROM tickets;"
 ```
+
+## Consistency-checker
+
+Un container dedicato confronta ogni 60 secondi i ticket presenti nei due
+DB (campi `testo`, `stato`, `risposta_testo`) e stampa un report nei log:
+
+```bash
+docker compose logs -f consistency-checker
+```
+
+Un ticket appena creato non sarà subito presente sull'altro DB: è normale,
+è la consistenza eventuale in azione. Per questo il checker non segnala
+subito un problema, ma solo dopo `MISMATCH_THRESHOLD` controlli consecutivi
+falliti sullo stesso ticket (default: 3, cioè ~3 minuti). Prima di allora lo
+riporta come "in transito". Entrambe le soglie (`CHECK_INTERVAL_SECONDS` e
+`MISMATCH_THRESHOLD`) sono variabili d'ambiente nel `docker-compose.yml`.
+
+Nota: i contatori sono tenuti in memoria dal processo, quindi se il
+container del checker si riavvia, si azzerano.
+
 
 ## Note
 
