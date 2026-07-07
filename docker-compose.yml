@@ -88,6 +88,19 @@ services:
     networks:
       - ticket-net
 
+  # ---------- MONITORAGGIO ----------
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: on-failure
+    ports:
+      - "9000:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer-data:/data
+    networks:
+      - ticket-net
+
 networks:
   ticket-net:
     driver: bridge
@@ -95,3 +108,4 @@ networks:
 volumes:
   pgdata-client:
   pgdata-admin:
+  portainer-data:

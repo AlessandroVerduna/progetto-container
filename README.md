@@ -8,6 +8,7 @@
 - **admin-backend**: FastAPI + listener RabbitMQ, connesso a `postgres-admin`
 - **rabbitmq**: broker di messaggistica tra i due backend
 - **postgres-client** / **postgres-admin**: due database Postgres separati
+- **portainer**: dashboard web per monitorare tutti i container (porta 9000)
 
 Client e admin **non comunicano mai direttamente**: ogni backend scrive solo
 sul proprio database, e si scambiano le informazioni in modo asincrono
@@ -42,6 +43,17 @@ tramite RabbitMQ (consistenza eventuale).
 
 - Frontend cliente: http://localhost:8080
 - Frontend admin: http://localhost:9090
+- Portainer: http://localhost:9000
+
+## Monitoraggio con Portainer
+
+Al primo accesso a http://localhost:9000, Portainer ti chiede di creare un
+utente amministratore (hai pochi minuti per farlo, altrimenti si blocca e
+serve riavviare il container). Seleziona poi l'ambiente "local": vedrai
+tutti i container del progetto (backend, frontend, database, RabbitMQ),
+i loro log in tempo reale, l'uso di CPU/RAM e potrai riavviarli
+singolarmente da interfaccia grafica.
+
 
 ## Come osservare la consistenza eventuale
 
