@@ -1,0 +1,97 @@
+services:
+
+  # ---------- DATABASE ----------
+  postgres-client:
+    image: postgres:16-alpine
+    container_name: postgres-client
+    environment:
+      POSTGRES_DB: client_db
+      POSTGRES_USER: client_user
+      POSTGRES_PASSWORD: client_pass
+    volumes:
+      - ./db-init/init-client-db.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata-client:/var/lib/postgresql/data
+    networks:
+      - ticket-net
+
+  postgres-admin:
+    image: postgres:16-alpine
+    container_name: postgres-admin
+    environment:
+      POSTGRES_DB: admin_db
+      POSTGRES_USER: admin_user
+      POSTGRES_PASSWORD: admin_pass
+    volumes:
+      - ./db-init/init-admin-db.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata-admin:/var/lib/postgresql/data
+    networks:
+      - ticket-net
+
+  # ---------- MESSAGE BROKER ----------
+  rabbitmq:
+    image: rabbitmq:3-alpine
+    container_name: rabbitmq
+    networks:
+      - ticket-net
+
+  # ---------- BACKEND ----------
+  client-backend:
+    build: ./client-backend
+    container_name: client-backend
+    restart: on-failure
+    environment:
+      DB_HOST: postgres-client
+      DB_NAME: client_db
+      DB_USER: client_user
+      DB_PASSWORD: client_pass
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      - postgres-client
+      - rabbitmq
+    networks:
+      - ticket-net
+
+  admin-backend:
+    build: ./admin-backend
+    container_name: admin-backend
+    restart: on-failure
+    environment:
+      DB_HOST: postgres-admin
+      DB_NAME: admin_db
+      DB_USER: admin_user
+      DB_PASSWORD: admin_pass
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      - postgres-admin
+      - rabbitmq
+    networks:
+      - ticket-net
+
+  # ---------- FRONTEND ----------
+  frontend-client:
+    build: ./frontend-client
+    container_name: frontend-client
+    ports:
+      - "8080:80"
+    depends_on:
+      - client-backend
+    networks:
+      - ticket-net
+
+  frontend-admin:
+    build: ./frontend-admin
+    container_name: frontend-admin
+    ports:
+      - "9090:80"
+    depends_on:
+      - admin-backend
+    networks:
+      - ticket-net
+
+networks:
+  ticket-net:
+    driver: bridge
+
+volumes:
+  pgdata-client:
+  pgdata-admin:

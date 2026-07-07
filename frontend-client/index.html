@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket Support - Client</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Assistenza Clienti</h1>
+
+    <label>Nome utente</label>
+    <input type="text" id="id_utente" placeholder="es. mario.rossi">
+
+    <h2>Apri un nuovo ticket</h2>
+    <textarea id="testo_ticket" placeholder="Descrivi il tuo problema..."></textarea>
+    <button onclick="creaTicket()">Invia ticket</button>
+    <p id="messaggio"></p>
+
+    <h2>I miei ticket</h2>
+    <button onclick="caricaTicket()">Aggiorna lista</button>
+    <div id="lista_ticket"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

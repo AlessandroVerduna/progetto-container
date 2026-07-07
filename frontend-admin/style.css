@@ -1,0 +1,33 @@
+body {
+    font-family: sans-serif;
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+textarea, input {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0;
+    padding: 8px;
+}
+
+button {
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.ticket {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+.ticket.aperto {
+    border-left: 4px solid orange;
+}
+
+.ticket.chiuso {
+    border-left: 4px solid green;
+}
