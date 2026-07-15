@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: client-backend
+  template:
+    metadata:
+      labels:
+        app: client-backend
+    spec:
+      containers:
+        - name: client-backend
+          image: mn025/client-backend:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: client-backend-config
+            - secretRef:
+                name: client-db-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: client-backend
+spec:
+  selector:
+    app: client-backend
+  ports:
+    - port: 8000
+      targetPort: 8000

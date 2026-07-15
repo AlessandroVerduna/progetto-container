@@ -1,0 +1,48 @@
+# Config non sensibile per client-backend: dove si trova il suo DB e RabbitMQ
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: client-backend-config
+data:
+  DB_HOST: postgres-client
+  RABBITMQ_HOST: rabbitmq
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: admin-backend-config
+data:
+  DB_HOST: postgres-admin
+  RABBITMQ_HOST: rabbitmq
+---
+# Script di init eseguiti da Postgres al primo avvio (stesso contenuto di db-init/*.sql)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: client-db-init
+data:
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS tickets (
+        id UUID PRIMARY KEY,
+        id_utente TEXT NOT NULL,
+        testo TEXT NOT NULL,
+        timestamp_creazione TIMESTAMP NOT NULL DEFAULT now(),
+        stato TEXT NOT NULL DEFAULT 'aperto',
+        risposta_testo TEXT,
+        timestamp_risposta TIMESTAMP
+    );
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: admin-db-init
+data:
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS tickets (
+        id UUID PRIMARY KEY,
+        testo TEXT NOT NULL,
+        timestamp_ricezione TIMESTAMP NOT NULL DEFAULT now(),
+        stato TEXT NOT NULL DEFAULT 'aperto',
+        risposta_testo TEXT,
+        timestamp_risposta TIMESTAMP
+    );

@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consistency-checker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: consistency-checker
+  template:
+    metadata:
+      labels:
+        app: consistency-checker
+    spec:
+      containers:
+        - name: consistency-checker
+          image: mn025/consistency-checker:latest
+          env:
+            - name: CLIENT_DB_HOST
+              value: postgres-client
+            - name: CLIENT_DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: client-db-secret
+                  key: DB_NAME
+            - name: CLIENT_DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: client-db-secret
+                  key: DB_USER
+            - name: CLIENT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: client-db-secret
+                  key: DB_PASSWORD
+            - name: ADMIN_DB_HOST
+              value: postgres-admin
+            - name: ADMIN_DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: admin-db-secret
+                  key: DB_NAME
+            - name: ADMIN_DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: admin-db-secret
+                  key: DB_USER
+            - name: ADMIN_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: admin-db-secret
+                  key: DB_PASSWORD
+            - name: CHECK_INTERVAL_SECONDS
+              value: "60"
+            - name: MISMATCH_THRESHOLD
+              value: "3"
