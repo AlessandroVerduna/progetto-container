@@ -69,6 +69,52 @@ docker compose up
 Se i repository su Docker Hub sono privati, serve prima un `docker login`
 con un account autorizzato come collaboratore.
 
+## Deploy su Kubernetes (k3s con Rancher Desktop)
+
+In alternativa a `docker compose`, il progetto include manifest Kubernetes
+nella cartella `k8s/`, pensati per girare su un cluster k3s locale fornito
+da Rancher Desktop.
+
+1. In Rancher Desktop vai su **Preferences → Kubernetes** e spunta
+   **Enable Kubernetes** (usa k3s internamente). Aspetta che l'icona di
+   stato diventi verde.
+
+2. Rancher Desktop crea automaticamente un context kubeconfig chiamato
+   `rancher-desktop`. Attivalo:
+   ```bash
+   kubectl config use-context rancher-desktop
+   kubectl get nodes   # deve mostrare un nodo in stato Ready
+   ```
+
+3. Applica tutti i manifest (sono numerati per rispettare le dipendenze:
+   secrets → configmap → database → rabbitmq → backend → frontend →
+   consistency-checker):
+   ```bash
+   kubectl apply -f k8s/
+   ```
+
+4. Controlla che tutti i pod siano `Running`:
+   ```bash
+   kubectl get pods -w
+   ```
+
+- Frontend cliente: http://localhost:30080
+- Frontend admin: http://localhost:30090
+
+I Service dei due frontend sono di tipo `NodePort`, con `nodePort` fissato
+rispettivamente a `30080` e `30090` (il range valido per i NodePort è
+30000-32767): sono queste le porte da usare per accedervi da browser,
+non il `port` interno al cluster (`8080`/`9090`).
+
+Le credenziali dei database e altri segreti sono in `k8s/00-secrets.yaml`
+in chiaro (`stringData`), solo per semplicità didattica: in un contesto
+reale andrebbero gestiti diversamente (es. Sealed Secrets, Vault, ecc.).
+
+Per rimuovere tutto:
+```bash
+kubectl delete -f k8s/
+```
+
 ## Monitoraggio con Portainer
 
 Al primo accesso a http://localhost:9000, Portainer ti chiede di creare un
